@@ -207,10 +207,10 @@ create policy replies_read on public.board_replies for select to authenticated u
 create policy replies_insert on public.board_replies for insert to authenticated with check (user_id = auth.uid());
 create policy replies_delete on public.board_replies for delete to authenticated using (user_id = auth.uid() or public.is_admin());
 
--- メニュー表：だれでも種目を増やせる。直す・消すのは追加した人か見守り役
+-- メニュー表：見るのはログインした人みんな。種目や動画を増やす・直す・消すのは見守り役（profiles.is_admin = true）だけ
 create policy menu_read on public.menu_items for select to authenticated using (true);
-create policy menu_insert on public.menu_items for insert to authenticated with check (created_by = auth.uid());
-create policy menu_update on public.menu_items for update to authenticated using (created_by = auth.uid() or public.is_admin());
+create policy menu_insert on public.menu_items for insert to authenticated with check (public.is_admin() and created_by = auth.uid());
+create policy menu_update on public.menu_items for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy menu_delete on public.menu_items for delete to authenticated using (public.is_admin());
 
 -- 歩数：公開している人の分はみんなが見られる。書くのは自分だけ

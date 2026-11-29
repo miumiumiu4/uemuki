@@ -1,7 +1,7 @@
 {
   "name": "うえむき",
   "short_name": "うえむき",
-  "description": "みんなの一歩を応援し合う健康アプリ（見本）",
+  "description": "みんなの一歩を応援し合う健康アプリ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
