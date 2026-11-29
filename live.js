@@ -441,7 +441,7 @@
     const by = m => m.created_by ? (m.created_by === S.user.id ? 'あなたが追加' : `${m.profiles?.display_name || '仲間'}が追加`) : '本部が追加';
     view.innerHTML = `
       <div class="section-title" style="margin-top:0">筋トレメニュー表</div>
-      <div class="muted" style="margin-bottom:6px">誰かが報告すると、その種目がここに増えていきます。</div>
+      <div class="muted" style="margin-bottom:6px">${S.profile.is_admin ? '見守り役が報告すると、新しい種目がここに増えます。' : '筋トレを報告すると、みんなの一歩に並びます。新しい種目は見守り役が追加します。'}</div>
       <div class="card" style="padding:0 16px">${menu.map((m, i) => `
         <button class="row" data-menu="${i}">
           <span><span class="r-main">${esc(m.name)}</span><br><span class="r-sub">${esc(m.part || 'みんなの種目')}・${esc(by(m))}</span></span>
@@ -502,11 +502,13 @@
         const name = e.target.name.value.trim(), amount = e.target.amount.value.trim();
         if (!name) return;
         const known = menu.some(m => m.name === name);
+        // メニュー表に種目を増やせるのは見守り役だけ（データベースの鍵でも止めている）
+        const addToMenu = !known && S.profile.is_admin;
         try {
-          if (!known) await q(sb.from('menu_items').insert({ name, part: 'みんなの種目', how: amount ? `報告された内容：${amount}` : null }));
+          if (addToMenu) await q(sb.from('menu_items').insert({ name, part: 'みんなの種目', how: amount ? `報告された内容：${amount}` : null }));
           await q(sb.from('posts').insert({ kind: 'training', label: name, detail: amount || null }));
           closeSheet(); renderTab();
-          toast(known ? '報告しました。お楽しみ様' : `「${name}」がメニュー表に増えました`);
+          toast(addToMenu ? `「${name}」がメニュー表に増えました` : '報告しました。お楽しみ様');
         } catch (err) { fail(err); }
       };
     });
